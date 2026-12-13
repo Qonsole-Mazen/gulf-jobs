@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import select, pager %}{% block content %}
+<h1>الشركات وجهات الاتصال</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ args.q or '' }}" placeholder="اسم الشركة">
+  {{ select('country', COUNTRIES, args.country, 'كل الدول') }}
+  {{ select('sector', SECTORS, args.sector, 'كل القطاعات') }}
+  {{ select('outreach_status', CONTACT_STATUSES, args.outreach_status, 'كل حالات التواصل') }}
+  <button>تصفية</button> <a href="{{ url_for('main.companies') }}">مسح</a>
+  <a class="btn" href="{{ url_for('main.export_contacts') }}">تصدير جهات الاتصال CSV</a>
+</form>
+<table><tr><th>الشركة</th><th>الدولة</th><th>المدينة</th><th>القطاع</th><th>شواغر نشطة</th><th>جهات اتصال</th><th>إيميل عام</th><th>حالة التواصل</th></tr>
+{% for c in page.items %}<tr>
+<td><a href="{{ url_for('main.company_detail', cid=c.id) }}">{{ c.name }}</a></td><td>{{ c.country }}</td><td>{{ c.city }}</td><td>{{ c.sector }}</td>
+<td>{{ counts.get(c.id, 0) }}</td><td>{{ c.contacts.count() }}</td><td><span dir="ltr">{{ c.general_email or '' }}</span></td>
+<td><span class="tag">{{ c.outreach_status }}</span></td>
+</tr>{% else %}<tr><td colspan="8">لا توجد نتائج</td></tr>{% endfor %}</table>
+{{ pager(page, 'main.companies', args) }}
+{% endblock %}

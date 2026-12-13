@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ c.name }}</h1>
+<div class="grid2">
+<section class="card">
+<p><b>الدولة:</b> {{ c.country }} &middot; <b>المدينة:</b> {{ c.city }} &middot; <b>القطاع:</b> {{ c.sector }}</p>
+<p><b>الموقع:</b> {{ c.website or '-' }} &middot; <b>إيميل:</b> <span dir="ltr">{{ c.general_email or '-' }}</span> &middot; <b>هاتف:</b> <span dir="ltr">{{ c.general_phone or '-' }}</span></p>
+<p class="muted">آخر تحديث لبيانات الاتصال: {{ c.last_enriched_at.strftime('%Y-%m-%d') if c.last_enriched_at else 'لم يتم' }}</p>
+<form method="post">
+<label>حالة التواصل<select name="outreach_status">{% for s in CONTACT_STATUSES %}<option {{ 'selected' if s == c.outreach_status }}>{{ s }}</option>{% endfor %}</select></label>
+<label>ملاحظات<textarea name="notes" rows="3">{{ c.notes or '' }}</textarea></label>
+<button>حفظ</button></form>
+</section>
+<section class="card"><h3>إضافة جهة اتصال يدويا</h3>
+<form method="post" class="cols2">
+<input name="full_name" placeholder="الاسم"><input name="title" placeholder="المنصب">
+<input name="email" type="email" placeholder="الإيميل"><input name="phone" placeholder="الهاتف">
+<label class="inline"><input type="checkbox" name="is_decision_maker" value="1"> صاحب قرار</label>
+<button>إضافة</button></form></section>
+</div>
+<h2>جهات الاتصال</h2>
+<table><tr><th>الاسم</th><th>المنصب</th><th>القسم</th><th>الإيميل</th><th>الهاتف</th><th>صاحب قرار</th><th>المصدر</th></tr>
+{% for ct in contacts %}<tr>
+<td>{{ ct.full_name or '-' }}</td><td>{{ ct.title or '' }}</td><td>{{ ct.department or '' }}</td>
+<td><span dir="ltr">{{ ct.email or '' }}</span></td><td><span dir="ltr">{{ ct.phone or '' }}</span></td><td>{{ 'نعم' if ct.is_decision_maker else '' }}</td><td>{{ ct.source }}</td>
+</tr>{% else %}<tr><td colspan="7">لا توجد جهات اتصال بعد</td></tr>{% endfor %}</table>
+<h2>الوظائف النشطة ({{ jobs|length }})</h2>
+<table><tr><th>الوظيفة</th><th>المدينة</th><th>العدد</th></tr>
+{% for j in jobs %}<tr><td><a href="{{ url_for('main.job_detail', job_id=j.id) }}">{{ j.title }}</a></td><td>{{ j.city }}</td><td>{{ j.vacancies }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}منصة توظيف الخليج{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('main.dashboard') }}">منصة توظيف الخليج</a>
+  {% if logged_in %}
+  <nav>
+    <a href="{{ url_for('main.dashboard') }}">الرئيسية</a>
+    <a href="{{ url_for('main.jobs') }}">الوظائف</a>
+    <a href="{{ url_for('main.companies') }}">الشركات وجهات الاتصال</a>
+    <a href="{{ url_for('main.workers') }}">العاملين</a>
+    <a href="{{ url_for('main.scrape') }}">الجمع الآلي</a>
+    <a href="{{ url_for('main.apply') }}" target="_blank">صفحة التسجيل</a>
+    <a href="{{ url_for('main.logout') }}">خروج</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import select, pager %}{% block content %}
+<h1>متابعة العاملين <a class="btn" href="{{ url_for('main.worker_new') }}">+ إضافة عامل</a></h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ args.q or '' }}" placeholder="الاسم أو الهاتف أو المهنة">
+  {{ select('status', WORKER_STATUSES, args.status, 'كل المراحل') }}
+  {{ select('profession', professions, args.profession, 'كل المهن') }}
+  {{ select('level', LEVELS, args.level, 'كل المستويات') }}
+  {{ select('governorate', GOVERNORATES, args.governorate, 'كل المحافظات') }}
+  {{ select('country', COUNTRIES, args.country, 'الدولة المفضلة / الحالية') }}
+  {{ select('accreditation_status', ['لم يبدأ', 'محجوز', 'ناجح', 'راسب'], args.accreditation_status, 'الفحص المهني') }}
+  <button>تصفية</button> <a href="{{ url_for('main.workers') }}">مسح</a>
+</form>
+<table><tr><th>الاسم</th><th>المهنة</th><th>المستوى</th><th>الخبرة</th><th>المحافظة</th><th>الدول المفضلة</th><th>الفحص المهني</th><th>المرحلة</th><th>جهة العمل</th><th>CV</th></tr>
+{% for w in page.items %}<tr>
+<td><a href="{{ url_for('main.worker_detail', wid=w.id) }}">{{ w.full_name }}</a></td><td>{{ w.profession }}</td><td>{{ w.level }}</td>
+<td>{{ w.years_experience }}</td><td>{{ w.governorate }}</td><td>{{ w.preferred_countries or '' }}</td><td>{{ w.accreditation_status }}</td>
+<td><span class="tag">{{ w.status }}</span></td><td>{{ w.employer.name if w.employer else '' }}</td>
+<td>{% if w.cv_filename %}<a href="{{ url_for('main.worker_cv', wid=w.id) }}">تحميل</a>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="10">لا توجد نتائج</td></tr>{% endfor %}</table>
+{{ pager(page, 'main.workers', args) }}
+{% endblock %}

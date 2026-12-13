@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block content %}
+<h1>{% if self_update %}تحديث بياناتك{% elif public %}سجل بياناتك للعمل في الخليج{% else %}إضافة عامل{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="card form">
+<div class="cols2">
+<label>الاسم بالكامل *<input name="full_name" required value="{{ w.full_name if w else '' }}"></label>
+<label>رقم الموبايل *<input name="phone" required dir="ltr" value="{{ w.phone if w else '' }}"></label>
+<label>واتساب<input name="whatsapp" dir="ltr" value="{{ w.whatsapp or '' if w else '' }}"></label>
+<label>الإيميل<input name="email" type="email" dir="ltr" value="{{ w.email or '' if w else '' }}"></label>
+<label>سنة الميلاد<input name="birth_year" type="number" min="1950" max="2010" value="{{ w.birth_year or '' if w else '' }}"></label>
+<label>المحافظة<select name="governorate">{% for g in GOVERNORATES %}<option {{ 'selected' if w and w.governorate == g }}>{{ g }}</option>{% endfor %}</select></label>
+<label>المهنة *<input name="profession" required list="profs" value="{{ w.profession if w else '' }}" placeholder="مثال: كهربائي"></label>
+<datalist id="profs">{% for p in ['كهربائي','سباك','فني تكييف','لحام','نجار','حداد مسلح','مشرف موقع','مهندس مدني','مهندس كهرباء','حاسب كميات','ممرض','طبيب','صيدلي','طاهي','مضيف / نادل','سائق','معلم','محاسب','عامل'] %}<option value="{{ p }}">{% endfor %}</datalist>
+<label>المستوى<select name="level">{% for l in LEVELS %}<option {{ 'selected' if w and w.level == l }}>{{ l }}</option>{% endfor %}</select></label>
+<label>سنوات الخبرة<input name="years_experience" type="number" min="0" max="50" value="{{ w.years_experience if w else 0 }}"></label>
+<label>الراتب المتوقع (بالريال)<input name="expected_salary" type="number" min="0" value="{{ w.expected_salary or '' if w else '' }}"></label>
+<label>اللغات<input name="languages" value="{{ w.languages or '' if w else 'العربية' }}"></label>
+<label>الفحص المهني<select name="accreditation_status">{% for s in ['لم يبدأ','محجوز','ناجح','راسب'] %}<option {{ 'selected' if w and w.accreditation_status == s }}>{{ s }}</option>{% endfor %}</select></label>
+</div>
+<fieldset><legend>الدول المفضلة</legend>
+{% for c in COUNTRIES %}<label class="inline"><input type="checkbox" name="preferred_countries" value="{{ c }}" {{ 'checked' if w and w.preferred_countries and c in w.preferred_countries }}> {{ c }}</label>{% endfor %}
+</fieldset>
+<label class="inline"><input type="checkbox" name="gulf_experience" value="1" {{ 'checked' if w and w.gulf_experience }}> عندي خبرة سابقة في الخليج</label>
+<label class="inline"><input type="checkbox" name="has_valid_passport" value="1" {{ 'checked' if w and w.has_valid_passport }}> جواز السفر ساري</label>
+<label>السيرة الذاتية (PDF / Word / صورة، حد أقصى 5 ميجا){% if w and w.cv_filename %} <span class="muted">(مرفوعة، ارفع جديدة للاستبدال)</span>{% endif %}<input type="file" name="cv" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></label>
+{% if self_update %}
+<fieldset><legend>متابعة الحالة</legend>
+<p class="muted">مرحلتك الحالية: <b>{{ w.status }}</b>{% if w.employer %} &middot; جهة العمل: {{ w.employer.name }}{% endif %}</p>
+<label>كيف حالك في العمل؟<select name="wellbeing"><option value="">-</option><option>ممتاز</option><option>جيد</option><option>يحتاج متابعة</option></select></label>
+<label>هل استلمت راتبك هذا الشهر؟<select name="salary_received"><option value="">-</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
+<label>رسالة أو ملاحظة لفريق المتابعة<textarea name="update_note" rows="3"></textarea></label>
+</fieldset>
+{% endif %}
+{% if not w %}<label class="inline"><input type="checkbox" name="consent" value="1" {{ '' if public else 'checked' }}> أوافق على استخدام بياناتي لأغراض التوظيف ومشاركتها مع أصحاب العمل المحتملين فقط</label>{% endif %}
+<button>حفظ</button>
+</form>
+{% endblock %}

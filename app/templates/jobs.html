@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import select, pager %}{% block content %}
+<h1>الوظائف المجمعة</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ args.q or '' }}" placeholder="بحث: مسمى، شركة، وصف">
+  {{ select('country', COUNTRIES, args.country, 'كل الدول') }}
+  {{ select('city', CITIES.get(args.country, CITIES.values()|sum(start=[])), args.city, 'كل المدن') }}
+  {{ select('sector', SECTORS, args.sector, 'كل القطاعات') }}
+  {{ select('level', LEVELS, args.level, 'كل المستويات') }}
+  {{ select('profession', professions, args.profession, 'كل المهن') }}
+  <select name="active"><option value="1">النشطة فقط</option><option value="0" {{ 'selected' if args.active == '0' }}>الكل</option></select>
+  <button>تصفية</button> <a href="{{ url_for('main.jobs') }}">مسح</a>
+</form>
+<table>
+<tr><th>الوظيفة</th><th>المهنة</th><th>المستوى</th><th>الشركة</th><th>الدولة / المدينة</th><th>القطاع</th><th>العدد</th><th>الراتب</th><th>تاريخ النشر</th></tr>
+{% for j in page.items %}
+<tr class="{{ '' if j.is_active else 'dim' }}">
+  <td><a href="{{ url_for('main.job_detail', job_id=j.id) }}">{{ j.title }}</a></td>
+  <td>{{ j.profession }}</td><td>{{ j.level }}</td>
+  <td><a href="{{ url_for('main.company_detail', cid=j.company_id) }}">{{ j.company.name }}</a></td>
+  <td>{{ j.country }} / {{ j.city }}</td><td>{{ j.sector }}</td><td>{{ j.vacancies }}</td>
+  <td>{% if j.salary_min %}{{ j.salary_min }} - {{ j.salary_max }} {{ j.currency }}{% endif %}</td>
+  <td>{{ j.posted_at.strftime('%Y-%m-%d') if j.posted_at }}</td>
+</tr>{% else %}<tr><td colspan="9">لا توجد نتائج</td></tr>{% endfor %}
+</table>
+{{ pager(page, 'main.jobs', args) }}
+{% endblock %}

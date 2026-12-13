@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import bars %}{% block content %}
+<h1>لوحة المتابعة</h1>
+<div class="kpis">
+  <div class="kpi"><b>{{ stats.jobs }}</b><span>وظيفة نشطة</span></div>
+  <div class="kpi"><b>{{ stats.vacancies }}</b><span>شاغر مطلوب</span></div>
+  <div class="kpi"><b>{{ stats.companies }}</b><span>شركة</span></div>
+  <div class="kpi"><b>{{ stats.contacts }}</b><span>جهة اتصال ({{ stats.decision_makers }} صاحب قرار)</span></div>
+  <div class="kpi"><b>{{ stats.workers }}</b><span>عامل مسجل</span></div>
+  <div class="kpi"><b>{{ stats.deployed }}</b><span>سافر / على رأس العمل</span></div>
+</div>
+<div class="grid2">
+  <section class="card"><h3>الشواغر حسب الدولة</h3>{{ bars(by_country) }}</section>
+  <section class="card"><h3>الشواغر حسب القطاع</h3>{{ bars(by_sector) }}</section>
+  <section class="card"><h3>أكثر 10 مهن طلبا</h3>{{ bars(top_prof) }}</section>
+  <section class="card"><h3>العاملين حسب المرحلة</h3>
+    {{ bars(by_status) }}
+  </section>
+</div>
+<p class="muted">آخر تشغيل للجمع: {% if last_run %}{{ last_run.started_at.strftime('%Y-%m-%d %H:%M') }} UTC ({{ last_run.status }}){% else %}لم يتم بعد{% endif %}</p>
+{% endblock %}

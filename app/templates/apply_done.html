@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<div class="card narrow">
+<h2>تم تسجيلك بنجاح يا {{ w.full_name }}</h2>
+<p>احتفظ بهذا الرابط لتحديث بياناتك في أي وقت، قبل السفر وبعده:</p>
+<p><a href="{{ url_for('main.worker_self_update', token=w.update_token, _external=True) }}">{{ url_for('main.worker_self_update', token=w.update_token, _external=True) }}</a></p>
+</div>{% endblock %}

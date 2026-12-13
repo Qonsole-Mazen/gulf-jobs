@@ -1,0 +1,18 @@
+{% macro select(name, options, current, label) -%}
+<select name="{{ name }}"><option value="">{{ label }}</option>
+{% for o in options %}<option value="{{ o }}" {{ 'selected' if current == o }}>{{ o }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+{% macro pager(page, endpoint, args) -%}
+{% if page.pages > 1 %}<div class="pager">
+{% if page.has_prev %}<a href="{{ url_for(endpoint, page=page.prev_num, **args) }}">السابق</a>{% endif %}
+<span>صفحة {{ page.page }} من {{ page.pages }} ({{ page.total }})</span>
+{% if page.has_next %}<a href="{{ url_for(endpoint, page=page.next_num, **args) }}">التالي</a>{% endif %}
+</div>{% else %}<div class="pager"><span>{{ page.total }} نتيجة</span></div>{% endif %}
+{%- endmacro %}
+{% macro bars(rows) -%}
+{% set mx = (rows|map(attribute=1)|max) if rows else 1 %}
+<div class="bars">{% for label, val in rows %}
+<div class="bar"><span class="lbl">{{ label }}</span><span class="track"><span class="fill" style="width: {{ (val / mx * 100)|round }}%"></span></span><span class="val">{{ val }}</span></div>
+{% endfor %}</div>
+{%- endmacro %}

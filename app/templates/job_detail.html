@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ job.title }}</h1>
+<div class="card">
+<p><b>الشركة:</b> <a href="{{ url_for('main.company_detail', cid=job.company_id) }}">{{ job.company.name }}</a> &middot; <b>المكان:</b> {{ job.country }} / {{ job.city }} &middot; <b>القطاع:</b> {{ job.sector }}</p>
+<p><b>المهنة:</b> {{ job.profession }} &middot; <b>المستوى:</b> {{ job.level }} &middot; <b>العدد المطلوب:</b> {{ job.vacancies }}
+{% if job.salary_min %} &middot; <b>الراتب:</b> {{ job.salary_min }} - {{ job.salary_max }} {{ job.currency }}{% endif %}</p>
+<p>{{ job.description }}</p>
+<p class="muted">المصدر: {{ job.source }} {% if job.url %}&middot; <a href="{{ job.url }}" target="_blank" rel="noopener">رابط الإعلان</a>{% endif %} &middot; أول ظهور {{ job.first_seen_at.strftime('%Y-%m-%d') }} &middot; آخر ظهور {{ job.last_seen_at.strftime('%Y-%m-%d') }}</p>
+</div>
+<h2>عاملين مناسبين ({{ matches|length }})</h2>
+<table><tr><th>الاسم</th><th>المحافظة</th><th>الخبرة</th><th>خبرة خليجية</th><th>الفحص المهني</th><th>الحالة</th><th></th></tr>
+{% for w in matches %}<tr>
+<td><a href="{{ url_for('main.worker_detail', wid=w.id) }}">{{ w.full_name }}</a></td><td>{{ w.governorate }}</td>
+<td>{{ w.years_experience }} سنة</td><td>{{ 'نعم' if w.gulf_experience else 'لا' }}</td><td>{{ w.accreditation_status }}</td><td>{{ w.status }}</td>
+<td><form method="post" action="{{ url_for('main.assign', job_id=job.id, worker_id=w.id) }}"><button class="small">ترشيح</button></form></td>
+</tr>{% else %}<tr><td colspan="7">لا يوجد عاملين بنفس المهنة متاحين حاليا</td></tr>{% endfor %}
+</table>
+{% endblock %}

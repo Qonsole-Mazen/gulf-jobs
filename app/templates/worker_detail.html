@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ w.full_name }} <span class="tag">{{ w.status }}</span></h1>
+<div class="grid2">
+<section class="card">
+<p><b>المهنة:</b> {{ w.profession }} ({{ w.level }}) &middot; <b>الخبرة:</b> {{ w.years_experience }} سنة {{ '(منها خليجية)' if w.gulf_experience }}</p>
+<p><b>الموبايل:</b> <span dir="ltr">{{ w.phone }}</span> &middot; <b>واتساب:</b> <span dir="ltr">{{ w.whatsapp or '-' }}</span> &middot; <b>الإيميل:</b> <span dir="ltr">{{ w.email or '-' }}</span></p>
+<p><b>المحافظة:</b> {{ w.governorate }} &middot; <b>سنة الميلاد:</b> {{ w.birth_year or '-' }} &middot; <b>اللغات:</b> {{ w.languages or '-' }}</p>
+<p><b>الدول المفضلة:</b> {{ w.preferred_countries or '-' }} &middot; <b>جواز ساري:</b> {{ 'نعم' if w.has_valid_passport else 'لا' }} &middot; <b>الفحص المهني:</b> {{ w.accreditation_status }}</p>
+<p><b>الوظيفة:</b> {% if w.job %}<a href="{{ url_for('main.job_detail', job_id=w.job_id) }}">{{ w.job.title }}</a> - {{ w.employer.name }}{% else %}-{% endif %}
+ &middot; <b>دولة العمل:</b> {{ w.deployment_country or '-' }} &middot; <b>تاريخ السفر:</b> {{ w.deployment_date or '-' }}</p>
+<p>{% if w.cv_filename %}<a class="btn" href="{{ url_for('main.worker_cv', wid=w.id) }}">تحميل السيرة الذاتية</a>{% else %}<span class="muted">لا توجد سيرة ذاتية</span>{% endif %}</p>
+<p class="muted">رابط التحديث الخاص بالعامل (ابعته له واتساب):<br><a href="{{ url_for('main.worker_self_update', token=w.update_token, _external=True) }}">{{ url_for('main.worker_self_update', token=w.update_token, _external=True) }}</a></p>
+</section>
+<section class="card"><h3>تحديث المرحلة</h3>
+<form method="post">
+<label>المرحلة<select name="status">{% for s in WORKER_STATUSES %}<option {{ 'selected' if s == w.status }}>{{ s }}</option>{% endfor %}</select></label>
+<label>دولة العمل<select name="deployment_country"><option value="">-</option>{% for c in COUNTRIES %}<option {{ 'selected' if c == w.deployment_country }}>{{ c }}</option>{% endfor %}</select></label>
+<label>تاريخ السفر<input type="date" name="deployment_date" value="{{ w.deployment_date or '' }}"></label>
+<label>ملاحظة<textarea name="note" rows="2"></textarea></label>
+<button>حفظ</button></form></section>
+</div>
+<h2>سجل المتابعة</h2>
+<table><tr><th>التاريخ</th><th>بواسطة</th><th>المرحلة</th><th>الحالة</th><th>الراتب</th><th>ملاحظة</th></tr>
+{% for u in updates %}<tr><td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ {'worker':'العامل','staff':'الفريق','system':'النظام'}.get(u.by, u.by) }}</td>
+<td>{{ u.status or '' }}</td><td>{{ u.wellbeing or '' }}</td><td>{{ '' if u.salary_received is none else ('استلم' if u.salary_received else 'لم يستلم') }}</td><td>{{ u.note or '' }}</td></tr>{% endfor %}</table>
+{% endblock %}

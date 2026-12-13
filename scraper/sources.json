@@ -1,0 +1,26 @@
+[
+  {
+    "type": "mock",
+    "name": "mock",
+    "enabled": true,
+    "jobs_per_run": 40
+  },
+  {
+    "type": "html",
+    "name": "example_board",
+    "enabled": false,
+    "_note": "مثال: فعّله بعد التأكد أن شروط الموقع وrobots.txt تسمح بالجمع، وعدّل المحددات حسب الموقع",
+    "start_urls": ["https://board.example/jobs?country=sa&page={page}"],
+    "pages": 3,
+    "delay": 3,
+    "item": "div.job-card",
+    "fields": {
+      "title": "h2 a",
+      "company": ".company",
+      "location": ".location",
+      "url": "h2 a@href",
+      "description": ".summary"
+    },
+    "default_country": "السعودية"
+  }
+]
