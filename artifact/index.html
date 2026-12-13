@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة توظيف الخليج</title>
+<meta name="claude:search" content="لوحة إدارة لمنصة توظيف عمالة في دول الخليج: وظائف مجمعة بفلاتر حسب الدولة والمدينة والقطاع والمهنة، دليل شركات وجهات اتصال بحالة التواصل، ومتابعة عاملين بمراحل من التسجيل حتى العمل مع رفع السيرة الذاتية. تشبه نظام تتبع المتقدمين (ATS) وقاعدة بيانات عملاء CRM مبسطة، بواجهة عربية تناسب الموبايل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ff,#0a0d18);--card:light-dark(#fff,#121829);--ink:light-dark(#0b1020,#e8ecf8);--mut:light-dark(#55607a,#9aa5c0);--line:light-dark(#d6ddf2,#243052);--pri:#1240e0;--pri2:light-dark(#1240e0,#7d9bff);--soft:light-dark(#e3e9ff,#1a2446);--ok:light-dark(#0b7a4b,#5fd39c);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:84px}
+header{background:var(--pri);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:12px;color:var(--mut);text-decoration:none;min-height:56px;justify-content:center}
+nav a svg{width:22px;height:22px}
+nav a.on{color:var(--pri2);font-weight:600}
+main{max-width:1240px;margin:auto;padding:16px}
+h2{font-size:20px;margin:4px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi b{display:block;font-size:28px;line-height:1.1;color:var(--pri2)}
+.kpi span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 3em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar i{display:block;height:12px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--pri)}
+.bar em{font-style:normal;text-align:left;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters>*{flex:1 1 140px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--pri2);outline-offset:1px}
+button{font:inherit;background:var(--pri);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+button.ghost{background:var(--soft);color:var(--pri2)}
+.count{font-size:13px;color:var(--mut);margin:0 0 8px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:start;color:inherit;font-weight:400;display:block;width:100%}
+.item:hover{border-color:var(--pri2)}
+.item b{display:block;font-size:16px}
+.item .meta{font-size:13px;color:var(--mut);margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;background:var(--soft);color:var(--pri2);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.tag.ok{color:var(--ok)}
+.more{display:block;margin:14px auto 0}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet>div{background:var(--card);width:min(100%,760px);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 28px}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .x{float:left;background:var(--soft);color:var(--ink);min-height:36px;padding:4px 12px}
+dl{display:grid;grid-template-columns:8em 1fr;gap:4px 10px;margin:12px 0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0}
+.box{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.box h4{margin:0 0 8px;font-size:16px}
+.c{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.c:last-child{border:0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 14px}
+form.f label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+form.f .wide{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px}
+.checks label{flex-direction:row!important;align-items:center;gap:6px!important}
+.checks input{width:auto;min-height:22px}
+.note{font-size:13px;color:var(--mut)}
+.msg{padding:10px 12px;border-radius:8px;background:var(--soft);margin-bottom:12px;font-size:14px}
+.msg.err{color:var(--warn)}
+.log{font-size:13px;border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:8px 0}
+@media(min-width:900px){nav{position:sticky;top:0;inset:auto;display:flex;justify-content:center;gap:8px;border-top:0;border-bottom:1px solid var(--line)}nav a{flex-direction:row;padding:10px 14px;min-height:48px;font-size:15px}body{padding-bottom:0}.sheet{align-items:center}.sheet>div{border-radius:16px}}
+@media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header><h1>منصة توظيف الخليج</h1><p>وظائف وشركات وعمالة مصرية، بيانات تجريبية</p></header>
+<nav id="nav"></nav>
+<main id="app"><p class="msg" id="boot">جاري تحميل البيانات...</p></main>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<script>
+{
+const COUNTRIES=["السعودية","الإمارات","الكويت","قطر","عمان","البحرين"];
+const CITIES={"السعودية":["الرياض","جدة","الدمام","الخبر","مكة","المدينة","تبوك","نيوم"],"الإمارات":["دبي","أبوظبي","الشارقة","عجمان"],"الكويت":["مدينة الكويت","الأحمدي","الجهراء"],"قطر":["الدوحة","الوكرة","لوسيل"],"عمان":["مسقط","صلالة","صحار"],"البحرين":["المنامة","المحرق"]};
+const SECTORS=["مقاولات وبناء","تشغيل وصيانة","صحة","ضيافة وسياحة","تعليم","صناعة","لوجستيات ونقل","زراعة وأغذية","تجزئة","نفط وغاز"];
+const LEVELS=["عامل","فني","مشرف","مهندس / أخصائي","إدارة"];
+const STATUSES=["مسجل","مرشح","مقابلة","مقبول","إجراءات التأشيرة","سافر","على رأس العمل","انتهى العقد","مستبعد"];
+const OUTREACH=["لم يتم التواصل","تم الإرسال","رد مبدئي","اجتماع","تعاقد"];
+const ACCR=["لم يبدأ","محجوز","ناجح","راسب"];
+const GOVS=["القاهرة","الجيزة","الإسكندرية","الشرقية","الدقهلية","الغربية","المنوفية","القليوبية","البحيرة","كفر الشيخ","دمياط","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","بورسعيد","الإسماعيلية","السويس"];
+const PROFS=["كهربائي","سباك","فني تكييف","لحام","نجار","حداد مسلح","مشرف موقع","مهندس مدني","مهندس كهرباء","حاسب كميات","ممرض","طبيب","صيدلي","طاهي","مضيف / نادل","سائق","معلم","محاسب","عامل"];
+const VIEWS=[["","الرئيسية",'<path d="M3 11l9-7 9 7v9H3z"/>'],["jobs","الوظائف",'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>'],["companies","الشركات",'<path d="M4 20V5h10v15M14 9h6v11M7 9h3M7 13h3"/>'],["workers","العاملين",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'],["apply","تسجيل",'<path d="M12 5v14M5 12h14"/>']];
+
+const S={jobs:[],companies:[],workers:[],loaded:{},f:{jobs:{},companies:{},workers:{}},shown:{jobs:30,companies:30,workers:30}};
+let db=null,assets=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(arr,cur,label)=>`<option value="">${esc(label)}</option>`+arr.map(o=>`<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("");
+const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar"));
+const day=iso=>iso?String(iso).slice(0,10):"";
+const view=()=>(location.hash||"").slice(1);
+const byId=(col,id)=>S[col].find(x=>x.id===id);
+
+function renderNav(){
+  $("nav").innerHTML=VIEWS.map(([h,l,ic])=>`<a href="#${h}" class="${view()===h?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic}</svg>${l}</a>`).join("");
+}
+function render(){
+  renderNav();
+  const v=view();
+  const fn={"":dash,jobs:jobsView,companies:compView,workers:workersView,apply:applyView}[v]||dash;
+  $("app").innerHTML=fn();
+  bind();
+}
+function bars(pairs){
+  const mx=Math.max(1,...pairs.map(p=>p[1]));
+  return pairs.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><i><u style="width:${(n/mx*100).toFixed(1)}%"></u></i><em>${n}</em></div>`).join("")||'<p class="note">لا توجد بيانات</p>';
+}
+function sumBy(arr,key,val=()=>1){const m={};arr.forEach(x=>{const k=x[key]||"أخرى";m[k]=(m[k]||0)+val(x)});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+
+function dash(){
+  const act=S.jobs.filter(j=>j.active!==false);
+  const vac=act.reduce((s,j)=>s+(+j.vacancies||0),0);
+  const contacts=S.companies.reduce((s,c)=>s+(c.contacts||[]).length,0);
+  const dms=S.companies.reduce((s,c)=>s+(c.contacts||[]).filter(t=>t.dm).length,0);
+  const dep=S.workers.filter(w=>["سافر","على رأس العمل"].includes(w.status)).length;
+  const st=STATUSES.map(s=>[s,S.workers.filter(w=>w.status===s).length]).filter(p=>p[1]);
+  const need=S.workers.filter(w=>(w.updates||[]).some(u=>u.wellbeing==="يحتاج متابعة"||u.salary===false));
+  return `<h2>لوحة المتابعة</h2>
+  <div class="kpis">
+   <div class="kpi"><b>${act.length}</b><span>وظيفة نشطة</span></div>
+   <div class="kpi"><b>${vac}</b><span>شاغر مطلوب</span></div>
+   <div class="kpi"><b>${S.companies.length}</b><span>شركة</span></div>
+   <div class="kpi"><b>${contacts}</b><span>جهة اتصال، منها ${dms} صاحب قرار</span></div>
+   <div class="kpi"><b>${S.workers.length}</b><span>عامل مسجل</span></div>
+   <div class="kpi"><b>${dep}</b><span>سافر أو على رأس العمل</span></div>
+  </div>
+  ${need.length?`<div class="msg err">${need.length} عامل محتاجين متابعة (حالة سيئة أو لم يستلموا الراتب). <a href="#workers" data-need="1">اعرضهم</a></div>`:""}
+  <div class="grid">
+   <div class="panel"><h3>الشواغر حسب الدولة</h3>${bars(sumBy(act,"country",j=>+j.vacancies||0))}</div>
+   <div class="panel"><h3>الشواغر حسب القطاع</h3>${bars(sumBy(act,"sector",j=>+j.vacancies||0))}</div>
+   <div class="panel"><h3>أكثر 10 مهن طلبا</h3>${bars(sumBy(act,"profession",j=>+j.vacancies||0).slice(0,10))}</div>
+   <div class="panel"><h3>العاملين حسب المرحلة</h3>${bars(st)}</div>
+  </div>`;
+}
+
+function filterBar(kind,fields){
+  const f=S.f[kind];
+  return `<div class="filters" data-kind="${kind}">${fields.map(([k,arr,label])=>arr?`<select data-k="${k}" aria-label="${esc(label)}">${opts(arr,f[k],label)}</select>`:`<input data-k="${k}" type="search" placeholder="${esc(label)}" value="${esc(f[k]||"")}">`).join("")}</div>`;
+}
+function match(x,f,keys){
+  for(const k of keys){ if(f[k]&&x[k]!==f[k]) return false; }
+  return true;
+}
+function more(kind,total){return total>S.shown[kind]?`<button class="ghost more" data-more="${kind}">عرض المزيد (${total-S.shown[kind]})</button>`:""}
+
+function jobsView(){
+  const f=S.f.jobs;
+  const cities=f.country?CITIES[f.country]:uniq(S.jobs.map(j=>j.city));
+  let rows=S.jobs.filter(j=>j.active!==false&&match(j,f,["country","city","sector","level","profession"]));
+  if(f.q){const q=f.q.toLowerCase();rows=rows.filter(j=>[j.title,j.companyName,j.profession].join(" ").toLowerCase().includes(q))}
+  rows.sort((a,b)=>String(b.postedAt||"").localeCompare(String(a.postedAt||"")));
+  return `<h2>الوظائف المجمعة</h2>${filterBar("jobs",[["q",null,"بحث: مسمى أو شركة"],["country",COUNTRIES,"كل الدول"],["city",cities,"كل المدن"],["sector",SECTORS,"كل القطاعات"],["level",LEVELS,"كل المستويات"],["profession",uniq(S.jobs.map(j=>j.profession)),"كل المهن"]])}
+  <p class="count">${rows.length} وظيفة، ${rows.reduce((s,j)=>s+(+j.vacancies||0),0)} شاغر</p>
+  <div class="list">${rows.slice(0,S.shown.jobs).map(j=>`<button class="item" data-open="jobs" data-id="${esc(j.id)}"><b>${esc(j.title)}</b><div class="meta">${esc(j.companyName)} · ${esc(j.country)} / ${esc(j.city)}</div><div class="row"><span class="tag">${esc(j.profession)}</span><span class="tag">${esc(j.level)}</span><span class="tag">العدد ${esc(j.vacancies)}</span>${j.salaryMin?`<span class="tag">${esc(j.salaryMin)}-${esc(j.salaryMax)} ${esc(j.currency)}</span>`:""}</div></button>`).join("")}</div>${more("jobs",rows.length)}`;
+}
+function compView(){
+  const f=S.f.companies;
+  let rows=S.companies.filter(c=>match(c,f,["country","sector","status"]));
+  if(f.q){const q=f.q.toLowerCase();rows=rows.filter(c=>String(c.name).toLowerCase().includes(q))}
+  rows.sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
+  const vac=id=>S.jobs.filter(j=>j.company===id&&j.active!==false).reduce((s,j)=>s+(+j.vacancies||0),0);
+  return `<h2>الشركات وجهات الاتصال</h2>${filterBar("companies",[["q",null,"اسم الشركة"],["country",COUNTRIES,"كل الدول"],["sector",SECTORS,"كل القطاعات"],["status",OUTREACH,"كل حالات التواصل"]])}
+  <p class="count">${rows.length} شركة · <button class="ghost" id="copyCsv" style="min-height:36px;padding:4px 12px">نسخ جهات الاتصال CSV</button> <span id="copyMsg" class="note"></span></p>
+  <div class="list">${rows.slice(0,S.shown.companies).map(c=>`<button class="item" data-open="companies" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><div class="meta">${esc(c.country)} / ${esc(c.city)} · ${esc(c.sector)}</div><div class="row"><span class="tag">${esc(c.status||OUTREACH[0])}</span><span class="tag">${(c.contacts||[]).length} جهة اتصال</span><span class="tag">${vac(c.id)} شاغر</span></div></button>`).join("")}</div>${more("companies",rows.length)}`;
+}
+function needsFollow(w){return (w.updates||[]).some(u=>u.wellbeing==="يحتاج متابعة"||u.salary===false)}
+function workersView(){
+  const f=S.f.workers;
+  let rows=S.workers.filter(w=>match(w,f,["status","profession","level","governorate","accreditation"]));
+  if(f.country) rows=rows.filter(w=>w.deployCountry===f.country||String(w.countries||"").includes(f.country));
+  if(f.need) rows=rows.filter(needsFollow);
+  if(f.q){const q=f.q.toLowerCase();rows=rows.filter(w=>[w.name,w.phone,w.profession].join(" ").toLowerCase().includes(q))}
+  rows.sort((a,b)=>String(b.updatedAt||b.createdAt||"").localeCompare(String(a.updatedAt||a.createdAt||"")));
+  return `<h2>متابعة العاملين</h2>${filterBar("workers",[["q",null,"الاسم أو الهاتف أو المهنة"],["status",STATUSES,"كل المراحل"],["profession",uniq(S.workers.map(w=>w.profession)),"كل المهن"],["level",LEVELS,"كل المستويات"],["governorate",GOVS,"كل المحافظات"],["country",COUNTRIES,"الدولة"],["accreditation",ACCR,"الفحص المهني"]])}
+  ${f.need?`<div class="msg">معروض الآن: العاملين المحتاجين متابعة فقط. <a href="#workers" id="clearNeed">عرض الكل</a></div>`:""}
+  <p class="count">${rows.length} عامل</p>
+  <div class="list">${rows.slice(0,S.shown.workers).map(w=>`<button class="item" data-open="workers" data-id="${esc(w.id)}"><b>${esc(w.name)}</b><div class="meta">${esc(w.profession)} · ${esc(w.level)} · خبرة ${esc(w.years)} سنة · ${esc(w.governorate)}</div><div class="row"><span class="tag ${["سافر","على رأس العمل"].includes(w.status)?"ok":""}">${esc(w.status)}</span>${w.employer?`<span class="tag">${esc(w.employer)}</span>`:""}<span class="tag">الفحص: ${esc(w.accreditation)}</span>${w.cv?'<span class="tag">CV</span>':""}${needsFollow(w)?'<span class="tag" style="color:var(--warn)">يحتاج متابعة</span>':""}</div></button>`).join("")}</div>${more("workers",rows.length)}`;
+}
+function workerForm(w,submitLabel){
+  w=w||{};
+  const cs=String(w.countries||"");
+  return `<form class="f" id="wform">
+   <label>الاسم بالكامل *<input name="name" required value="${esc(w.name)}"></label>
+   <label>رقم الموبايل *<input name="phone" required class="ltr" inputmode="tel" value="${esc(w.phone)}"></label>
+   <label>واتساب<input name="whatsapp" class="ltr" inputmode="tel" value="${esc(w.whatsapp)}"></label>
+   <label>الإيميل<input name="email" type="email" class="ltr" value="${esc(w.email)}"></label>
+   <label>سنة الميلاد<input name="birthYear" type="number" min="1950" max="2010" value="${esc(w.birthYear)}"></label>
+   <label>المحافظة<select name="governorate">${opts(GOVS,w.governorate,"اختر")}</select></label>
+   <label>المهنة *<input name="profession" required list="profs" value="${esc(w.profession)}" placeholder="مثال: كهربائي"></label>
+   <datalist id="profs">${PROFS.map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
+   <label>المستوى<select name="level">${opts(LEVELS,w.level||"فني","اختر")}</select></label>
+   <label>سنوات الخبرة<input name="years" type="number" min="0" max="50" value="${esc(w.years??0)}"></label>
+   <label>الفحص المهني<select name="accreditation">${opts(ACCR,w.accreditation||"لم يبدأ","اختر")}</select></label>
+   <div class="wide"><span class="note">الدول المفضلة</span><div class="checks">${COUNTRIES.map(c=>`<label><input type="checkbox" name="countries" value="${esc(c)}" ${cs.includes(c)?"checked":""}>${esc(c)}</label>`).join("")}</div></div>
+   <div class="wide checks"><label><input type="checkbox" name="gulf" ${w.gulf?"checked":""}>خبرة سابقة في الخليج</label><label><input type="checkbox" name="passport" ${w.passport?"checked":""}>جواز السفر ساري</label></div>
+   <label class="wide">السيرة الذاتية (PDF أو صورة، حد أقصى 5 ميجا)${w.cv?' <span class="note">مرفوعة، اختر ملف جديد للاستبدال</span>':""}<input type="file" name="cv" accept=".pdf,image/*"></label>
+   ${w.id?"":`<div class="wide checks"><label><input type="checkbox" name="consent" required>أوافق على استخدام بياناتي لأغراض التوظيف ومشاركتها مع أصحاب العمل فقط</label></div>`}
+   <div class="wide"><button type="submit">${esc(submitLabel)}</button> <span id="formMsg" class="note"></span></div>
+  </form>`;
+}
+function applyView(){return `<h2>تسجيل عامل جديد</h2><p class="note">نفس الاستمارة اللي العامل هيملاها. البيانات بتتحفظ وتظهر في صفحة العاملين.</p><div class="panel">${workerForm(null,"تسجيل")}</div>`}
+
+function openSheet(html){$("sheetBody").innerHTML=`<button class="x" id="closeSheet">إغلاق</button>`+html;$("sheet").classList.add("open");$("closeSheet").onclick=closeSheet;bindSheet()}
+function closeSheet(){$("sheet").classList.remove("open");S.open=null}
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+function jobSheet(j){
+  const ms=S.workers.filter(w=>w.profession===j.profession&&["مسجل","مرشح"].includes(w.status)).sort((a,b)=>(b.years||0)-(a.years||0));
+  return `<h3>${esc(j.title)}</h3><div class="note">${esc(j.companyName)}</div>
+  <dl><dt>المكان</dt><dd>${esc(j.country)} / ${esc(j.city)}</dd><dt>القطاع</dt><dd>${esc(j.sector)}</dd><dt>المهنة</dt><dd>${esc(j.profession)} (${esc(j.level)})</dd><dt>العدد</dt><dd>${esc(j.vacancies)}</dd>${j.salaryMin?`<dt>الراتب</dt><dd>${esc(j.salaryMin)} - ${esc(j.salaryMax)} ${esc(j.currency)}</dd>`:""}<dt>تاريخ النشر</dt><dd>${esc(day(j.postedAt))}</dd><dt>المصدر</dt><dd>${esc(j.source)}</dd></dl>
+  <p>${esc(j.description)}</p>
+  <div class="box"><h4>عاملين مناسبين (${ms.length})</h4>${ms.map(w=>`<div class="c" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${esc(w.name)}</b><br><span class="note">${esc(w.governorate)} · خبرة ${esc(w.years)} سنة · ${esc(w.status)}</span></span>${w.job===j.id?'<span class="tag ok">مرشح</span>':`<button class="ghost" data-assign="${esc(w.id)}" data-job="${esc(j.id)}">ترشيح</button>`}</div>`).join("")||'<p class="note">لا يوجد عاملين بنفس المهنة متاحين حاليا</p>'}</div>`;
+}
+function compSheet(c){
+  const jobs=S.jobs.filter(j=>j.company===c.id&&j.active!==false);
+  return `<h3>${esc(c.name)}</h3><div class="note">${esc(c.country)} / ${esc(c.city)} · ${esc(c.sector)}</div>
+  <dl><dt>إيميل عام</dt><dd class="ltr">${esc(c.email||"-")}</dd><dt>هاتف</dt><dd class="ltr">${esc(c.phone||"-")}</dd></dl>
+  <form class="f" id="cform"><label>حالة التواصل<select name="status">${opts(OUTREACH,c.status||OUTREACH[0],"اختر")}</select></label><label class="wide">ملاحظات<textarea name="notes" rows="2">${esc(c.notes)}</textarea></label><div class="wide"><button>حفظ</button> <span id="cMsg" class="note"></span></div></form>
+  <div class="box"><h4>جهات الاتصال (${(c.contacts||[]).length})</h4>${(c.contacts||[]).slice().sort((a,b)=>(b.dm?1:0)-(a.dm?1:0)).map(t=>`<div class="c"><b>${esc(t.name||t.dept||"جهة عامة")}</b>${t.dm?' <span class="tag">صاحب قرار</span>':""}<br><span class="note">${esc(t.title||"")}</span><div class="ltr" style="text-align:right">${esc(t.email||"")}${t.phone?" · "+esc(t.phone):""}</div></div>`).join("")||'<p class="note">لا توجد جهات اتصال بعد</p>'}
+  <details style="margin-top:8px"><summary>إضافة جهة اتصال</summary><form class="f" id="tform" style="margin-top:8px"><input name="name" placeholder="الاسم"><input name="title" placeholder="المنصب"><input name="email" type="email" class="ltr" placeholder="الإيميل"><input name="phone" class="ltr" placeholder="الهاتف"><div class="checks"><label><input type="checkbox" name="dm">صاحب قرار</label></div><button>إضافة</button></form></details></div>
+  <div class="box"><h4>الوظائف النشطة (${jobs.length})</h4>${jobs.map(j=>`<div class="c">${esc(j.title)} · ${esc(j.city)} · العدد ${esc(j.vacancies)}</div>`).join("")||'<p class="note">لا يوجد</p>'}</div>`;
+}
+function workerSheet(w){
+  const job=w.job&&byId("jobs",w.job);
+  return `<h3>${esc(w.name)}</h3><div class="row"><span class="tag">${esc(w.status)}</span>${needsFollow(w)?'<span class="tag" style="color:var(--warn)">يحتاج متابعة</span>':""}</div>
+  <dl><dt>المهنة</dt><dd>${esc(w.profession)} (${esc(w.level)})</dd><dt>الخبرة</dt><dd>${esc(w.years)} سنة${w.gulf?"، منها خليجية":""}</dd><dt>الموبايل</dt><dd class="ltr" style="text-align:right">${esc(w.phone)}</dd><dt>واتساب</dt><dd class="ltr" style="text-align:right">${esc(w.whatsapp||"-")}</dd><dt>المحافظة</dt><dd>${esc(w.governorate)}</dd><dt>سنة الميلاد</dt><dd>${esc(w.birthYear||"-")}</dd><dt>الدول المفضلة</dt><dd>${esc(w.countries||"-")}</dd><dt>جواز ساري</dt><dd>${w.passport?"نعم":"لا"}</dd><dt>الفحص المهني</dt><dd>${esc(w.accreditation)}</dd><dt>الوظيفة</dt><dd>${job?esc(job.title)+" - "+esc(job.companyName):esc(w.employer||"-")}</dd><dt>دولة العمل</dt><dd>${esc(w.deployCountry||"-")}</dd><dt>تاريخ السفر</dt><dd>${esc(day(w.deployDate)||"-")}</dd><dt>السيرة الذاتية</dt><dd>${w.cv?`<a href="/_blob/${encodeURIComponent(w.cv)}" target="_blank" rel="noopener">فتح الملف</a>`:"لا توجد"}</dd></dl>
+  <div class="box"><h4>تحديث المتابعة</h4><form class="f" id="sform">
+   <label>المرحلة<select name="status">${opts(STATUSES,w.status,"اختر")}</select></label>
+   <label>دولة العمل<select name="deployCountry">${opts(COUNTRIES,w.deployCountry,"-")}</select></label>
+   <label>تاريخ السفر<input type="date" name="deployDate" value="${esc(day(w.deployDate))}"></label>
+   <label>حالة العامل<select name="wellbeing">${opts(["ممتاز","جيد","يحتاج متابعة"],"","-")}</select></label>
+   <label>استلم الراتب؟<select name="salary"><option value="">-</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
+   <label class="wide">ملاحظة<textarea name="note" rows="2"></textarea></label>
+   <div class="wide"><button>حفظ التحديث</button> <span id="sMsg" class="note"></span></div></form></div>
+  <details class="box"><summary>تعديل بيانات العامل</summary>${workerForm(w,"حفظ البيانات")}</details>
+  <div class="box"><h4>سجل المتابعة</h4>${(w.updates||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(u=>`<div class="log"><b>${esc(day(u.at))}</b> · ${esc({worker:"العامل",staff:"الفريق",system:"النظام"}[u.by]||u.by)}${u.status?" · "+esc(u.status):""}${u.wellbeing?" · الحالة: "+esc(u.wellbeing):""}${u.salary===true?" · استلم الراتب":u.salary===false?" · لم يستلم الراتب":""}${u.note?"<br>"+esc(u.note):""}</div>`).join("")||'<p class="note">لا يوجد</p>'}</div>`;
+}
+function showDetail(kind,id){
+  const x=byId(kind,id); if(!x) return;
+  S.open={kind,id};
+  openSheet({jobs:jobSheet,companies:compSheet,workers:workerSheet}[kind](x));
+}
+
+function plain(x){const o={...x};delete o.id;return JSON.parse(JSON.stringify(o))}
+async function save(col,obj){
+  if(!db) throw new Error("التخزين غير متاح");
+  await db.doc(col+"/"+obj.id).set(plain(obj));
+}
+async function uploadCv(file){
+  if(!file||!file.size) return null;
+  if(file.size>5*1024*1024) throw new Error("الملف أكبر من 5 ميجا");
+  if(!assets) throw new Error("رفع الملفات غير متاح في هذا العرض");
+  const r=await assets.upload(file);
+  return r.id;
+}
+function readWorkerForm(form,w){
+  const fd=new FormData(form);
+  const o={...w};
+  ["name","phone","whatsapp","email","governorate","profession","level","accreditation"].forEach(k=>o[k]=String(fd.get(k)||"").trim());
+  o.birthYear=fd.get("birthYear")?+fd.get("birthYear"):null;
+  o.years=+fd.get("years")||0;
+  o.countries=fd.getAll("countries").join("، ");
+  o.gulf=!!fd.get("gulf");o.passport=!!fd.get("passport");
+  return o;
+}
+function bindWorkerForm(existing){
+  const form=$("wform"); if(!form) return;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const msg=$("formMsg");msg.textContent="جاري الحفظ...";
+    const btn=form.querySelector("button[type=submit]");btn.disabled=true;
+    try{
+      const now=new Date().toISOString();
+      let w=readWorkerForm(form,existing||{id:"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:"مسجل",createdAt:now,updates:[],consent:true});
+      const cv=await uploadCv(form.cv.files[0]); if(cv) w.cv=cv;
+      w.updatedAt=now;
+      w.updates=[...(w.updates||[]),{at:now,by:existing?"staff":"worker",status:existing?null:"مسجل",note:existing?"تعديل البيانات":"تسجيل جديد"}];
+      await save("workers",w);
+      msg.textContent="تم الحفظ";
+      if(!existing){form.reset();msg.textContent=`تم تسجيل ${w.name}. تقدر تشوفه في صفحة العاملين.`}
+    }catch(err){msg.textContent="لم يتم الحفظ: "+(err.message||err.code||"خطأ")}
+    btn.disabled=false;
+  };
+}
+function bindSheet(){
+  const o=S.open; if(!o) return;
+  const x=byId(o.kind,o.id);
+  document.querySelectorAll("[data-assign]").forEach(b=>b.onclick=async()=>{
+    const w=byId("workers",b.dataset.assign),j=byId("jobs",b.dataset.job); if(!w||!j) return;
+    b.disabled=true;b.textContent="...";
+    const now=new Date().toISOString();
+    try{await save("workers",{...w,job:j.id,employer:j.companyName,status:"مرشح",updatedAt:now,updates:[...(w.updates||[]),{at:now,by:"staff",status:"مرشح",note:`ترشيح لوظيفة ${j.title} - ${j.companyName}`}]})}catch(e){b.textContent="فشل";b.disabled=false}
+  });
+  const cf=$("cform"); if(cf) cf.onsubmit=async e=>{e.preventDefault();const fd=new FormData(cf);$("cMsg").textContent="جاري الحفظ...";try{await save("companies",{...x,status:fd.get("status"),notes:fd.get("notes")});$("cMsg").textContent="تم الحفظ"}catch(err){$("cMsg").textContent="لم يتم الحفظ"}};
+  const tf=$("tform"); if(tf) tf.onsubmit=async e=>{e.preventDefault();const fd=new FormData(tf);const t={name:fd.get("name"),title:fd.get("title"),email:fd.get("email"),phone:fd.get("phone"),dm:!!fd.get("dm"),source:"manual"};if(!t.name&&!t.email&&!t.phone)return;try{await save("companies",{...x,contacts:[...(x.contacts||[]),t]})}catch(err){}};
+  const sf=$("sform"); if(sf) sf.onsubmit=async e=>{e.preventDefault();const fd=new FormData(sf);const now=new Date().toISOString();const sal=fd.get("salary");
+    const u={at:now,by:"staff",status:fd.get("status"),note:fd.get("note")||null,wellbeing:fd.get("wellbeing")||null,salary:sal?sal==="yes":null};
+    $("sMsg").textContent="جاري الحفظ...";
+    try{await save("workers",{...x,status:fd.get("status")||x.status,deployCountry:fd.get("deployCountry")||x.deployCountry||null,deployDate:fd.get("deployDate")||x.deployDate||null,updatedAt:now,updates:[...(x.updates||[]),u]});$("sMsg").textContent="تم الحفظ"}catch(err){$("sMsg").textContent="لم يتم الحفظ"}};
+  if(o.kind==="workers") bindWorkerForm(x);
+}
+function bind(){
+  document.querySelectorAll(".filters [data-k]").forEach(el=>{
+    const kind=el.closest(".filters").dataset.kind;
+    el.addEventListener(el.tagName==="INPUT"?"input":"change",()=>{
+      S.f[kind][el.dataset.k]=el.value; if(el.dataset.k==="country") S.f[kind].city="";
+      S.shown[kind]=30;
+      const pos=el.tagName==="INPUT"?el.selectionStart:null;
+      render();
+      if(pos!==null){const n=document.querySelector(`.filters [data-k="${el.dataset.k}"]`);n.focus();n.setSelectionRange(pos,pos)}
+    });
+  });
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>showDetail(b.dataset.open,b.dataset.id));
+  document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{S.shown[b.dataset.more]+=30;render()});
+  const nd=document.querySelector("[data-need]"); if(nd) nd.onclick=()=>{S.f.workers={need:true}};
+  const cn=$("clearNeed"); if(cn) cn.onclick=e=>{e.preventDefault();S.f.workers={};render()};
+  const cc=$("copyCsv"); if(cc) cc.onclick=async()=>{
+    const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+    const lines=[["الشركة","الدولة","القطاع","الاسم","المنصب","صاحب قرار","الإيميل","الهاتف"].map(q).join(",")];
+    S.companies.forEach(c=>(c.contacts||[]).forEach(t=>lines.push([c.name,c.country,c.sector,t.name,t.title,t.dm?"نعم":"",t.email,t.phone].map(q).join(","))));
+    try{await navigator.clipboard.writeText(lines.join("\n"));$("copyMsg").textContent="تم النسخ، الصقه في Excel"}catch(e){$("copyMsg").textContent="المتصفح منع النسخ"}
+  };
+  if(view()==="apply") bindWorkerForm(null);
+}
+window.addEventListener("hashchange",()=>{closeSheet();render();scrollTo(0,0)});
+render();
+
+(async()=>{
+  db=await claude.use("db");
+  if(!db){$("app").innerHTML='<p class="msg err">قاعدة البيانات غير متاحة. افتح الصفحة وأنت مسجل دخول على Claude.</p>';return}
+  claude.use("assets").then(a=>{assets=a});
+  const timer=setTimeout(()=>{if(!S.loaded.workers){const b=$("boot");if(b)b.textContent="البيانات لسه بتحمل، الاتصال بطيء..."}},10000);
+  let pending=0;
+  const rerender=()=>{if(pending)return;pending=requestAnimationFrame(()=>{pending=0;const a=document.activeElement;const typing=a&&a.closest&&a.closest("form");if(!typing)render();if(S.open){const x=byId(S.open.kind,S.open.id);const inForm=a&&a.closest&&a.closest("#sheet form");if(x&&!inForm){const st=$("sheetBody").scrollTop;showDetail(S.open.kind,S.open.id);$("sheetBody").scrollTop=st}}})};
+  ["jobs","companies","workers"].forEach(col=>{
+    db.collection(col).onSnapshot(snap=>{
+      S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(!snap.metadata.fromCache){S.loaded[col]=true;if(S.loaded.jobs&&S.loaded.companies&&S.loaded.workers)clearTimeout(timer)}
+      rerender();
+    },err=>{clearTimeout(timer);$("app").insertAdjacentHTML("afterbegin",`<p class="msg err">تعذر تحميل ${esc(col)}: ${esc(err.code)}</p>`)});
+  });
+})();
+}
+</script>
+</body>
+</html>
